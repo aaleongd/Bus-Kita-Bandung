@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BusKita Bandung — Informasi Transportasi Bus Kota Bandung</title>
 
+  <!-- Ikon Tab Browser (Favicon) menggunakan Logo Maung -->
+  <link rel="icon" type="image/png" href="maung/logo maung.png" />
+
   <!-- Font Sesuai Rancangan: Poppins (Judul), Inter (Teks), JetBrains Mono (Angka) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,12 +39,13 @@
 <body class="bg-slate-50 text-brand-navy font-sans antialiased">
 
   <!-- =========================================================
-       NAVBAR: Navigasi Utama & Menu Hamburger Mobile
+       NAVBAR: Logo Maung, Navigasi Utama & Menu Hamburger Mobile
        ========================================================= -->
   <header class="sticky top-0 z-50 bg-brand-navy/95 backdrop-blur text-white border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="#beranda" class="flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-lg bg-brand-orange flex items-center justify-center font-heading font-bold text-lg">BK</span>
+      <a href="#beranda" class="flex items-center gap-2.5 group">
+        <!-- Logo Maung PNG menggantikan kotak huruf BK -->
+        <img src="maung/logo maung.png" alt="Logo BusKita Bandung" class="w-10 h-10 object-contain transition-transform group-hover:scale-105" />
         <div>
           <span class="font-heading font-bold text-lg block leading-none">BusKita</span>
           <span class="text-[11px] font-mono text-brand-sky">BANDUNG</span>
@@ -227,7 +231,8 @@
 
         <!-- Legenda Pin Peta -->
         <div class="inline-flex flex-wrap gap-4 text-xs bg-white border border-slate-200 px-4 py-2 rounded-xl mt-4 font-medium">
-          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-brand-green inline-block"></i> Halte Baru (Metro Soekarno-Hatta, Pasar Baru, dll)</span>
+          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-brand-orange inline-block"></i> Halte Dalam Pembangunan</span>
+          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-brand-green inline-block"></i> Halte Baru Beroperasi</span>
           <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-brand-sky inline-block"></i> Halte Eksisting</span>
         </div>
       </div>
@@ -236,7 +241,7 @@
         <img src="maung/maung maps.png" alt="Maskot Membaca Peta" class="mascot-png mascot-float w-28 sm:w-32 shrink-0" />
         <div class="bg-brand-navy text-white px-4 py-3.5 rounded-2xl rounded-bl-none mb-2 text-xs max-w-[230px] shadow-md">
           <span class="font-mono font-bold text-brand-green block">NAVIGASI HALTE</span>
-          <p class="text-slate-200 mt-1">"Pin hijau berkedip menandai <strong>Halte Baru</strong>. Klik untuk buka di Google Maps!"</p>
+          <p class="text-slate-200 mt-1">"Pin oranye menandai <strong>Halte Dalam Pembangunan</strong>, sedangkan pin hijau untuk <strong>Halte Baru</strong>!"</p>
         </div>
       </div>
     </div>
