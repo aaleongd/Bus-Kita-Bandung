@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BusKita Bandung — Informasi Transportasi Bus Kota Bandung</title>
+
+  <!-- Font Sesuai Rancangan: Poppins (Judul), Inter (Teks), JetBrains Mono (Angka) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & Palet Warna Rancangan -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { blue: '#1E3A8A', sky: '#3B82F6', orange: '#F97316', navy: '#0F172A', slate: '#64748B', green: '#16A34A' }
+          },
+          fontFamily: {
+            heading: ['Poppins', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- CSS Peta Leaflet & CSS Kustom -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-brand-navy font-sans antialiased">
+
+  <!-- =========================================================
+       NAVBAR: Navigasi Utama & Menu Hamburger Mobile
+       ========================================================= -->
+  <header class="sticky top-0 z-50 bg-brand-navy/95 backdrop-blur text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#beranda" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-lg bg-brand-orange flex items-center justify-center font-heading font-bold text-lg">BK</span>
+        <div>
+          <span class="font-heading font-bold text-lg block leading-none">BusKita</span>
+          <span class="text-[11px] font-mono text-brand-sky">BANDUNG</span>
+        </div>
+      </a>
+
+      <!-- Menu Desktop -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="#beranda" class="hover:text-brand-orange">Beranda</a>
+        <a href="#rute" class="hover:text-brand-orange">Rute & Jadwal</a>
+        <a href="#halte" class="hover:text-brand-orange">Halte & Peta</a>
+        <a href="#tarif" class="hover:text-brand-orange">Tarif</a>
+        <a href="#panduan" class="hover:text-brand-orange">Panduan & FAQ</a>
+        <a href="#kontak" class="px-4 py-2 rounded-lg bg-brand-blue hover:bg-brand-sky">Tentang & Saran</a>
+      </nav>
+
+      <!-- Tombol Hamburger HP -->
+      <button id="mobile-menu-btn" aria-label="Menu" class="md:hidden p-2 rounded-lg hover:bg-slate-800 text-xl">☰</button>
+    </div>
+
+    <!-- Menu Dropdown HP -->
+    <nav id="mobile-menu" class="hidden md:hidden bg-brand-navy border-t border-slate-800 px-4 py-3 space-y-2 text-sm">
+      <a href="#beranda" class="block py-1.5">Beranda</a>
+      <a href="#rute" class="block py-1.5">Rute & Jadwal</a>
+      <a href="#halte" class="block py-1.5">Halte & Peta</a>
+      <a href="#tarif" class="block py-1.5">Tarif</a>
+      <a href="#panduan" class="block py-1.5">Panduan & FAQ</a>
+      <a href="#kontak" class="block py-1.5 text-brand-orange font-semibold">Tentang & Saran</a>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       1. BERANDA: Hero, Maskot Sampurasun & Pencarian Rute Cepat
+       ========================================================= -->
+  <section id="beranda" class="bg-gradient-to-br from-brand-navy via-brand-blue to-brand-sky text-white py-14 lg:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Kolom Kiri: Judul & Maskot Sampurasun (.png) -->
+        <div class="lg:col-span-7 space-y-5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-mono border border-white/20">
+            <span class="w-2 h-2 rounded-full bg-brand-green"></span> TMB • TRANS METRO PASUNDAN • DAMRI
+          </span>
+          <h1 class="font-heading font-bold text-3xl sm:text-5xl leading-tight">
+            Keliling Bandung Lebih Mudah dengan Bus Kota
+          </h1>
+          <p class="text-slate-200 text-base sm:text-lg">
+            Informasi rute koridor, pemetaan titik halte terbaru, jadwal operasional, hingga estimasi tarif bus kota Bandung dalam satu tempat.
+          </p>
+
+          <!-- Maskot Sampurasun Berdiri Bebas -->
+          <div class="flex items-end gap-3 pt-1">
+            <img src="maung/maung sampurasun.png" alt="Maskot Sampurasun" class="mascot-png mascot-float w-28 sm:w-36 shrink-0" />
+            <div class="bg-brand-navy/85 border border-white/15 rounded-2xl rounded-bl-none p-4 mb-3 max-w-sm shadow-lg">
+              <span class="text-[11px] font-mono font-bold text-brand-orange">KANG MAUNG • PEMANDU BUSKITA</span>
+              <p class="font-heading font-semibold text-sm sm:text-base mt-0.5">"Sampurasun, Wargi Bandung!"</p>
+              <p class="text-xs text-slate-300 mt-1">Siap bantu cek rute kampus, halte baru, dan tarif bus kota hari ini.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <a href="#halte" class="px-5 py-3 rounded-xl bg-brand-orange hover:bg-orange-600 font-semibold text-sm shadow-lg">Lihat Peta Halte Baru</a>
+            <a href="#panduan" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-semibold text-sm border border-white/20">Panduan Pengguna Baru</a>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Form Pencarian Rute Cepat -->
+        <div class="lg:col-span-5 bg-white text-brand-navy rounded-2xl p-6 shadow-2xl">
+          <h2 class="font-heading font-bold text-xl">Cari Rute Perjalanan</h2>
+          <p class="text-xs text-brand-slate mb-5">Pilih halte keberangkatan dan tujuan Anda</p>
+
+          <form id="quick-search-form" class="space-y-3.5">
+            <div>
+              <label for="origin-select" class="block text-xs font-semibold text-brand-slate uppercase mb-1">Halte Asal</label>
+              <select id="origin-select" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                <option value="">-- Pilih Halte Keberangkatan --</option>
+              </select>
+            </div>
+
+            <div class="text-center -my-1">
+              <button type="button" id="swap-btn" title="Tukar Lokasi" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-brand-blue font-bold">⇅</button>
+            </div>
+
+            <div>
+              <label for="destination-select" class="block text-xs font-semibold text-brand-slate uppercase mb-1">Halte Tujuan</label>
+              <select id="destination-select" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                <option value="">-- Pilih Halte Tujuan --</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-sky text-white font-semibold text-sm">Temukan Koridor Bus</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 4 Keunggulan Naik Bus -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12 text-xs">
+        <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+          <h3 class="font-heading font-semibold text-sm mb-1">Tarif Terjangkau</h3>
+          <p class="text-slate-200">Mulai <span class="font-mono font-bold">Rp 2.000</span> pelajar/mahasiswa dan <span class="font-mono font-bold">Rp 4.900</span> umum.</p>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+          <h3 class="font-heading font-semibold text-sm mb-1">Halte Baru Terintegrasi</h3>
+          <p class="text-slate-200">Pembaruan titik halte baru seperti di Metro Soekarno-Hatta & Pasar Baru.</p>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+          <h3 class="font-heading font-semibold text-sm mb-1">Pembayaran Non-Tunai</h3>
+          <p class="text-slate-200">Praktis pakai QRIS atau kartu E-Money, Flazz, TapCash, dan Brizzi.</p>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+          <h3 class="font-heading font-semibold text-sm mb-1">Kurangi Kemacetan</h3>
+          <p class="text-slate-200">Satu bus menggantikan puluhan kendaraan pribadi di jalan utama Bandung.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUTE POPULER (Diisi otomatis oleh app.js) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <div class="flex flex-wrap items-end justify-between mb-6 gap-2">
+      <div>
+        <span class="text-xs font-mono font-semibold text-brand-orange uppercase">Rekomendasi Harian</span>
+        <h2 class="font-heading font-bold text-2xl">Rute Populer Mahasiswa & Wisatawan</h2>
+      </div>
+      <a href="#rute" class="text-sm font-semibold text-brand-blue hover:underline">Lihat semua koridor →</a>
+    </div>
+    <div id="popular-routes-grid" class="grid md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- =========================================================
+       2. RUTE & JADWAL: Filter Operator & Pencarian Koridor
+       ========================================================= -->
+  <section id="rute" class="bg-white py-16 border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      
+      <!-- Judul + Maskot Nunjuk (.png) -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <span class="text-xs font-mono font-semibold text-brand-sky uppercase">Direktori Koridor</span>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl mt-1">Rute & Jadwal Bus Kota Bandung</h2>
+          <p class="text-sm text-brand-slate mt-1">Filter berdasarkan operator atau ketik nama halte/kampus tujuan.</p>
+        </div>
+
+        <div class="flex items-end gap-2 shrink-0">
+          <img src="maung/maung nunjuk.png" alt="Maskot Menunjuk Rute" class="mascot-png w-24 sm:w-28 shrink-0" />
+          <div class="bg-brand-navy text-white px-4 py-3 rounded-2xl rounded-bl-none mb-2 text-xs max-w-[210px] shadow-md">
+            <span class="font-mono font-bold text-brand-sky block">TIPS KORIDOR</span>
+            <p class="text-slate-200 mt-0.5">Pilih operator <strong>TMB</strong>, <strong>TMP</strong>, atau <strong>Damri</strong> di bawah ini!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Operator & Kotak Pencarian -->
+      <div class="flex flex-col md:flex-row gap-4 justify-between mb-8">
+        <div id="operator-filters" class="flex flex-wrap gap-2">
+          <button data-operator="ALL" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-brand-blue text-white">Semua Layanan</button>
+          <button data-operator="TMB" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200">Trans Metro Bandung</button>
+          <button data-operator="TMP" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200">Trans Metro Pasundan</button>
+          <button data-operator="DAMRI" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200">Damri Bandung</button>
+        </div>
+
+        <div class="relative w-full md:w-80">
+          <input id="route-search-input" type="text" placeholder="Cari koridor atau halte (misal: Metro, Pasar Baru)..." class="w-full rounded-xl border border-slate-300 pl-4 pr-20 py-2.5 text-sm" />
+          <span id="route-count-badge" class="absolute right-3 top-2.5 text-xs font-mono bg-slate-100 text-brand-slate px-2 py-0.5 rounded">0 Rute</span>
+        </div>
+      </div>
+
+      <div id="corridors-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. HALTE & PETA INTERAKTIF: Leaflet + Tautan Google Maps
+       ========================================================= -->
+  <section id="halte" class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+    
+    <!-- Judul + Maskot Maps (.png) -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
+      <div>
+        <span class="text-xs font-mono font-semibold text-brand-green uppercase">Pemetaan Lokasi</span>
+        <h2 class="font-heading font-bold text-2xl sm:text-3xl mt-1">Peta Sebaran & Daftar Halte Bandung</h2>
+        <p class="text-sm text-brand-slate mt-1">Klik pin halte di peta untuk melihat detail dan membuka navigasi langsung di Google Maps.</p>
+
+        <!-- Legenda Pin Peta -->
+        <div class="inline-flex flex-wrap gap-4 text-xs bg-white border border-slate-200 px-4 py-2 rounded-xl mt-4 font-medium">
+          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-brand-green inline-block"></i> Halte Baru (Metro Soekarno-Hatta, Pasar Baru, dll)</span>
+          <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full bg-brand-sky inline-block"></i> Halte Eksisting</span>
+        </div>
+      </div>
+
+      <div class="flex items-end gap-3 shrink-0">
+        <img src="maung/maung maps.png" alt="Maskot Membaca Peta" class="mascot-png mascot-float w-28 sm:w-32 shrink-0" />
+        <div class="bg-brand-navy text-white px-4 py-3.5 rounded-2xl rounded-bl-none mb-2 text-xs max-w-[230px] shadow-md">
+          <span class="font-mono font-bold text-brand-green block">NAVIGASI HALTE</span>
+          <p class="text-slate-200 mt-1">"Pin hijau berkedip menandai <strong>Halte Baru</strong>. Klik untuk buka di Google Maps!"</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout Sidebar Daftar Halte & Peta -->
+    <div class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col h-[480px]">
+        <label for="map-corridor-select" class="text-xs font-semibold text-brand-slate uppercase mb-1.5">Filter Peta per Koridor</label>
+        <select id="map-corridor-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mb-4">
+          <option value="ALL">Tampilkan Semua Halte</option>
+        </select>
+        <div id="halte-list-container" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+      </div>
+
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-2 shadow-sm">
+        <div id="bandung-map" class="w-full h-[464px] rounded-xl z-10"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. TARIF & KALKULATOR ESTIMASI BIAYA
+       ========================================================= -->
+  <section id="tarif" class="bg-white py-16 border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="mb-8">
+        <span class="text-xs font-mono font-semibold text-brand-orange uppercase">Informasi Biaya</span>
+        <h2 class="font-heading font-bold text-2xl sm:text-3xl mt-1">Tabel Tarif & Kalkulator Perjalanan</h2>
+        <p class="text-sm text-brand-slate mt-1">Tarif berlaku flat (jauh-dekat sama) sesuai kategori penumpang.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 overflow-x-auto bg-slate-50 rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-brand-navy text-white text-xs uppercase font-heading">
+              <tr>
+                <th class="py-3.5 px-4">Layanan Bus</th>
+                <th class="py-3.5 px-4">Tarif Umum</th>
+                <th class="py-3.5 px-4">Pelajar / Lansia</th>
+                <th class="py-3.5 px-4">Metode Bayar</th>
+              </tr>
+            </thead>
+            <tbody id="fare-table-body" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="lg:col-span-5 bg-brand-navy text-white rounded-2xl p-6 shadow-xl space-y-4 text-sm">
+          <div>
+            <h3 class="font-heading font-bold text-lg">Kalkulator Estimasi Tarif</h3>
+            <p class="text-xs text-slate-300">Hitung total ongkos sekali jalan atau pulang-pergi (PP)</p>
+          </div>
+
+          <div>
+            <label for="calc-service" class="block text-xs text-slate-300 mb-1">Layanan Bus</label>
+            <select id="calc-service" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5">
+              <option value="TMB">Trans Metro Bandung (TMB)</option>
+              <option value="TMP">Trans Metro Pasundan (TMP)</option>
+              <option value="DAMRI">Damri Reguler Bandung</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="calc-category" class="block text-xs text-slate-300 mb-1">Kategori</label>
+              <select id="calc-category" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5">
+                <option value="umum">Umum</option>
+                <option value="pelajar">Pelajar / Mahasiswa</option>
+              </select>
+            </div>
+            <div>
+              <label for="calc-trip" class="block text-xs text-slate-300 mb-1">Perjalanan</label>
+              <select id="calc-trip" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5">
+                <option value="1">Sekali Jalan (1x)</option>
+                <option value="2">Pulang-Pergi (PP)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="calc-passengers" class="block text-xs text-slate-300 mb-1">Jumlah Penumpang</label>
+            <input id="calc-passengers" type="number" min="1" max="20" value="1" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2 font-mono" />
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+            <div>
+              <span class="text-xs text-slate-400 block">Estimasi Total Biaya</span>
+              <span id="calc-breakdown-display" class="text-xs text-brand-sky font-mono">1 penumpang × 1x jalan</span>
+            </div>
+            <span id="calc-total-display" class="font-mono font-bold text-2xl text-brand-orange tabular-nums">Rp 4.000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. PANDUAN & FAQ
+       ========================================================= -->
+  <section id="panduan" class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+    <div class="grid lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-6 space-y-4">
+        <span class="text-xs font-mono font-semibold text-brand-blue uppercase">Panduan Penumpang</span>
+        <h2 class="font-heading font-bold text-2xl">Cara Naik Bus Kota di Bandung</h2>
+
+        <ol class="space-y-3">
+          <li class="bg-white p-4 rounded-xl border border-slate-200 flex gap-4">
+            <span class="w-8 h-8 rounded-lg bg-brand-blue text-white font-mono font-bold flex items-center justify-center shrink-0">01</span>
+            <div>
+              <h3 class="font-heading font-semibold text-base">Tunggu di Halte Resmi</h3>
+              <p class="text-xs text-brand-slate mt-1">Berdiri di halte atau rambu bus stop sesuai koridor tujuan.</p>
+            </div>
+          </li>
+          <li class="bg-white p-4 rounded-xl border border-slate-200 flex gap-4">
+            <span class="w-8 h-8 rounded-lg bg-brand-blue text-white font-mono font-bold flex items-center justify-center shrink-0">02</span>
+            <div>
+              <h3 class="font-heading font-semibold text-base">Naik Pintu Depan & Tap Kartu / QRIS</h3>
+              <p class="text-xs text-brand-slate mt-1">Siapkan saldo E-Money, Flazz, TapCash, Brizzi, atau aplikasi QRIS.</p>
+            </div>
+          </li>
+          <li class="bg-white p-4 rounded-xl border border-slate-200 flex gap-4">
+            <span class="w-8 h-8 rounded-lg bg-brand-blue text-white font-mono font-bold flex items-center justify-center shrink-0">03</span>
+            <div>
+              <h3 class="font-heading font-semibold text-base">Pantau Halte Berikutnya</h3>
+              <p class="text-xs text-brand-slate mt-1">Perhatikan pengumuman pramudi atau cek titik posisi di peta BusKita.</p>
+            </div>
+          </li>
+          <li class="bg-white p-4 rounded-xl border border-slate-200 flex gap-4">
+            <span class="w-8 h-8 rounded-lg bg-brand-orange text-white font-mono font-bold flex items-center justify-center shrink-0">04</span>
+            <div>
+              <h3 class="font-heading font-semibold text-base">Tekan Bel & Turun Pintu Belakang</h3>
+              <p class="text-xs text-brand-slate mt-1">Tekan tombol stop sebelum halte tujuan dan dahulukan penumpang turun.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="lg:col-span-6 space-y-4">
+        <span class="text-xs font-mono font-semibold text-brand-orange uppercase">Tanya Jawab</span>
+        <h2 class="font-heading font-bold text-2xl">Pertanyaan Umum (FAQ)</h2>
+        <div id="faq-container" class="space-y-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. KONTAK, TENTANG PROYEK (+ MASKOT JEMPOL .PNG) & FOOTER
+       ========================================================= -->
+  <footer id="kontak" class="bg-brand-navy text-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        
+        <div class="lg:col-span-6 space-y-4">
+          <span class="inline-block px-3 py-1 rounded-full bg-brand-blue text-xs font-mono">TUGAS BESAR PEMROGRAMAN INTERNET</span>
+          <h2 class="font-heading font-bold text-2xl sm:text-3xl">Tentang BusKita Bandung</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Portal informasi transportasi bus kota Bandung (bukan aplikasi pemesanan tiket) untuk membantu warga, mahasiswa, dan wisatawan memahami rute serta lokasi halte terbaru.
+          </p>
+
+          <!-- Maskot Jempol -->
+          <div class="flex items-end gap-3 pt-1">
+            <img src="maung/maung jempol.png" alt="Maskot Jempol" class="mascot-png w-28 sm:w-32 shrink-0" />
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl rounded-bl-none p-4 mb-2 text-xs">
+              <span class="font-mono font-bold text-brand-orange block">HATUR NUHUN!</span>
+              <p class="text-slate-200 mt-1">"Mantap! Dukung transportasi publik Bandung biar makin nyaman dan bebas macet."</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2 text-sm">
+            <div class="flex justify-between border-b border-slate-800 pb-2">
+              <span class="text-slate-400">Pengembang</span>
+              <span class="font-semibold">Leonard Gilardino</span>
+            </div>
+            <div class="flex justify-between border-b border-slate-800 pb-2">
+              <span class="text-slate-400">NIM / Kelas</span>
+              <span class="font-mono text-brand-sky">2507459 / 3-A</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Mata Kuliah</span>
+              <span>Pemrograman Internet</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white text-brand-navy rounded-2xl p-6 shadow-xl">
+          <h3 class="font-heading font-bold text-xl mb-1">Kirim Saran atau Info Halte Baru</h3>
+          <p class="text-xs text-brand-slate mb-4">Bantu kami memperbarui data halte yang baru selesai dibangun di Bandung.</p>
+
+          <form id="feedback-form" class="space-y-4 text-sm">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Nama Anda</label>
+                <input type="text" required placeholder="Nama lengkap" class="w-full rounded-xl border border-slate-300 px-3.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-brand-slate mb-1">Kategori Masukan</label>
+                <select class="w-full rounded-xl border border-slate-300 px-3.5 py-2">
+                  <option>Laporan Titik Halte Baru</option>
+                  <option>Perubahan Rute / Jadwal</option>
+                  <option>Saran Pengembangan Web</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-brand-slate mb-1">Detail Pesan / Lokasi Halte</label>
+              <textarea rows="3" required placeholder="Contoh: Halte baru di depan Jl. Dr. Setiabudi..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2"></textarea>
+            </div>
+
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-semibold">Kirim Masukan</button>
+            <p id="feedback-success" class="hidden text-xs font-semibold text-brand-green bg-green-50 border border-green-200 rounded-lg p-3">
+              Terima kasih! Masukan Anda telah tercatat untuk pembaruan data BusKita Bandung.
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-800 mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-2">
+        <p>© 2026 BusKita Bandung — Leonard Gilardino (2507459).</p>
+        <p>Dibangun dengan HTML5, Tailwind CSS, JavaScript & Leaflet Maps.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script Peta Leaflet & File JS Utama -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

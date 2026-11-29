@@ -1,0 +1,108 @@
+/* =========================================================
+   BusKita Bandung - Custom Stylesheet
+   ========================================================= */
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tinggi wajib kontainer peta agar tidak kosong */
+#bandung-map {
+  width: 100%;
+  height: 464px;
+  min-height: 464px;
+}
+
+/* Custom Scrollbar daftar halte */
+#halte-list-container::-webkit-scrollbar {
+  width: 6px;
+}
+#halte-list-container::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+#halte-list-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+
+/* Styling Maskot PNG Transparan (Tajam di latar gelap maupun terang) */
+.mascot-png {
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.25));
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes floatMascot {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.mascot-float {
+  animation: floatMascot 3.5s ease-in-out infinite;
+}
+
+/* Penanda Pin Hijau Berdenyut untuk Halte Baru di Peta */
+.pin-baru-wrapper {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-baru-ring {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: rgba(22, 163, 74, 0.45);
+  animation: pulsePin 1.8s ease-out infinite;
+}
+
+.pin-baru-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: #16A34A;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.4);
+}
+
+@keyframes pulsePin {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* Label Permanen di Atas Pin Halte Baru yang Ditambahkan */
+.label-halte-baru {
+  background-color: #16A34A;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+  white-space: nowrap;
+}
+
+.label-halte-baru::before {
+  border-top-color: #16A34A !important;
+}
+
+/* Popup Leaflet Map */
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  line-height: 1.45;
+}

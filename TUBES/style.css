@@ -1,0 +1,67 @@
+/* =========================================================
+   BusKita Bandung - Custom Stylesheet
+   Palette:
+   - Primary Blue : #1E3A8A
+   - Accent Sky   : #3B82F6
+   - Orange       : #F97316
+   - Dark Navy    : #0F172A
+   - Slate Grey   : #64748B
+   - Green        : #16A34A
+   ========================================================= */
+
+:root {
+  --color-blue: #1E3A8A;
+  --color-sky: #3B82F6;
+  --color-orange: #F97316;
+  --color-navy: #0F172A;
+  --color-slate: #64748B;
+  --color-green: #16A34A;
+}
+
+/* Penjajaran angka jadwal dan tarif agar rapi */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbar untuk daftar halte */
+#halte-list-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+#halte-list-container::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+#halte-list-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+
+#halte-list-container::-webkit-scrollbar-thumb:hover {
+  background: var(--color-slate);
+}
+
+/* Styling Popup Leaflet Map */
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  line-height: 1.45;
+}
+
+/* Animasi Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
