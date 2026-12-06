@@ -1,9 +1,8 @@
 /* =========================================================
-   BusKita Bandung - Logika Interaktif & Peta (Versi Ringkas)
+   BusKita Bandung - Logika Interaktif & Peta (Standar JS)
    ========================================================= */
 
 // Fungsi bantu (Helper) agar penulisan kode lebih singkat dan mudah dibaca
-const $ = (id) => document.getElementById(id);
 const formatRp = (angka) => "Rp " + angka.toLocaleString("id-ID");
 const getStopName = (id) => {
   const stop = BUS_STOPS.find((s) => s.id === id);
@@ -31,30 +30,32 @@ document.addEventListener("DOMContentLoaded", () => {
    --------------------------------------------------------- */
 function initNavbarAndSearch() {
   // Buka/tutup menu hamburger di layar HP
-  $("mobile-menu-btn").onclick = () => $("mobile-menu").classList.toggle("hidden");
-  $("mobile-menu").querySelectorAll("a").forEach((link) => {
-    link.onclick = () => $("mobile-menu").classList.add("hidden");
+  document.getElementById("mobile-menu-btn").onclick = () =>
+    document.getElementById("mobile-menu").classList.toggle("hidden");
+
+  document.getElementById("mobile-menu").querySelectorAll("a").forEach((link) => {
+    link.onclick = () => document.getElementById("mobile-menu").classList.add("hidden");
   });
 
   // Isi pilihan dropdown Halte Asal & Tujuan dari data BUS_STOPS
   BUS_STOPS.forEach((s) => {
-    $("origin-select").add(new Option(`${s.name} (${s.area})`, s.id));
-    $("destination-select").add(new Option(`${s.name} (${s.area})`, s.id));
+    document.getElementById("origin-select").add(new Option(`${s.name} (${s.area})`, s.id));
+    document.getElementById("destination-select").add(new Option(`${s.name} (${s.area})`, s.id));
   });
 
   // Tombol tukar lokasi asal & tujuan
-  $("swap-btn").onclick = () => {
-    [$("origin-select").value, $("destination-select").value] = [
-      $("destination-select").value,
-      $("origin-select").value,
+  document.getElementById("swap-btn").onclick = () => {
+    [document.getElementById("origin-select").value, document.getElementById("destination-select").value] = [
+      document.getElementById("destination-select").value,
+      document.getElementById("origin-select").value,
     ];
   };
 
   // Proses pencarian rute saat form dikirim
-  $("quick-search-form").onsubmit = (e) => {
+  document.getElementById("quick-search-form").onsubmit = (e) => {
     e.preventDefault();
-    const asal = $("origin-select").value;
-    const tujuan = $("destination-select").value;
+    const asal = document.getElementById("origin-select").value;
+    const tujuan = document.getElementById("destination-select").value;
 
     const hasil = BUS_CORRIDORS.filter((c) => {
       if (asal && tujuan) return c.stops.includes(asal) && c.stops.includes(tujuan);
@@ -64,7 +65,7 @@ function initNavbarAndSearch() {
     });
 
     renderCorridorCards(hasil);
-    $("rute").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("rute").scrollIntoView({ behavior: "smooth" });
   };
 }
 
@@ -73,7 +74,7 @@ function initNavbarAndSearch() {
    --------------------------------------------------------- */
 function renderPopularRoutes() {
   const populer = BUS_CORRIDORS.filter((c) => c.popular).slice(0, 3);
-  $("popular-routes-grid").innerHTML = populer.map((c) => `
+  document.getElementById("popular-routes-grid").innerHTML = populer.map((c) => `
     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between mb-3">
@@ -105,12 +106,12 @@ function initRouteFilters() {
   });
 
   // Pencarian real-time saat mengetik nama rute/halte
-  $("route-search-input").oninput = filterAndRenderCorridors;
+  document.getElementById("route-search-input").oninput = filterAndRenderCorridors;
   filterAndRenderCorridors();
 }
 
 function filterAndRenderCorridors() {
-  const kataKunci = $("route-search-input").value.trim().toLowerCase();
+  const kataKunci = document.getElementById("route-search-input").value.trim().toLowerCase();
   const hasil = BUS_CORRIDORS.filter((c) => {
     const cocokOperator = activeOperator === "ALL" || c.operator === activeOperator;
     const daftarHalte = c.stops.map(getStopName).join(" ").toLowerCase();
@@ -122,10 +123,10 @@ function filterAndRenderCorridors() {
 }
 
 function renderCorridorCards(list) {
-  $("route-count-badge").textContent = `${list.length} Rute`;
+  document.getElementById("route-count-badge").textContent = `${list.length} Rute`;
 
   if (!list.length) {
-    $("corridors-grid").innerHTML = `
+    document.getElementById("corridors-grid").innerHTML = `
       <div class="col-span-full text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
         <p class="font-heading font-semibold text-brand-navy">Rute tidak ditemukan</p>
         <p class="text-xs text-brand-slate mt-1">Coba kata kunci halte lain atau klik "Semua Layanan".</p>
@@ -133,7 +134,7 @@ function renderCorridorCards(list) {
     return;
   }
 
-  $("corridors-grid").innerHTML = list.map((c) => `
+  document.getElementById("corridors-grid").innerHTML = list.map((c) => `
     <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-brand-sky transition">
       <div>
         <div class="flex items-center justify-between mb-3">
@@ -169,17 +170,17 @@ function initMap() {
 
   // Isi dropdown filter koridor pada peta
   BUS_CORRIDORS.forEach((c) => {
-    $("map-corridor-select").add(new Option(`${c.operator} ${c.code} — ${c.name}`, c.id));
+    document.getElementById("map-corridor-select").add(new Option(`${c.operator} ${c.code} — ${c.name}`, c.id));
   });
 
-  $("map-corridor-select").onchange = (e) => updateMapByCorridor(e.target.value);
+  document.getElementById("map-corridor-select").onchange = (e) => updateMapByCorridor(e.target.value);
   updateMapByCorridor("ALL");
 }
 
 function updateMapByCorridor(corridorId) {
   markersLayer.clearLayers();
   polylineLayer.clearLayers();
-  $("halte-list-container").innerHTML = "";
+  document.getElementById("halte-list-container").innerHTML = "";
 
   let stops = BUS_STOPS;
 
@@ -231,15 +232,15 @@ function updateMapByCorridor(corridorId) {
       map.setView([stop.lat, stop.lng], 15);
       pin.openPopup();
     };
-    $("halte-list-container").appendChild(btn);
+    document.getElementById("halte-list-container").appendChild(btn);
   });
 }
 
 // Dipanggil saat tombol "Peta Halte" pada kartu koridor diklik
 function focusCorridorOnMap(corridorId) {
-  $("map-corridor-select").value = corridorId;
+  document.getElementById("map-corridor-select").value = corridorId;
   updateMapByCorridor(corridorId);
-  $("halte").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("halte").scrollIntoView({ behavior: "smooth" });
 }
 
 /* ---------------------------------------------------------
@@ -247,7 +248,7 @@ function focusCorridorOnMap(corridorId) {
    --------------------------------------------------------- */
 function initFareSection() {
   // Isi tabel tarif
-  $("fare-table-body").innerHTML = FARE_TABLE.map((row) => `
+  document.getElementById("fare-table-body").innerHTML = FARE_TABLE.map((row) => `
     <tr class="hover:bg-white transition">
       <td class="py-3.5 px-4 font-semibold">${row.service}</td>
       <td class="py-3.5 px-4 font-mono font-semibold text-brand-blue tabular-nums">${row.umum}</td>
@@ -264,18 +265,18 @@ function initFareSection() {
   };
 
   const hitungTarif = () => {
-    const layanan = $("calc-service").value;
-    const kategori = $("calc-category").value;
-    const kaliJalan = parseInt($("calc-trip").value, 10) || 1;
-    const penumpang = Math.max(1, parseInt($("calc-passengers").value, 10) || 1);
+    const layanan = document.getElementById("calc-service").value;
+    const kategori = document.getElementById("calc-category").value;
+    const kaliJalan = parseInt(document.getElementById("calc-trip").value, 10) || 1;
+    const penumpang = Math.max(1, parseInt(document.getElementById("calc-passengers").value, 10) || 1);
 
     const total = tarifDasar[layanan][kategori] * kaliJalan * penumpang;
-    $("calc-total-display").textContent = formatRp(total);
-    $("calc-breakdown-display").textContent = `${penumpang} penumpang × ${kaliJalan === 2 ? "PP (2x)" : "1x jalan"}`;
+    document.getElementById("calc-total-display").textContent = formatRp(total);
+    document.getElementById("calc-breakdown-display").textContent = `${penumpang} penumpang × ${kaliJalan === 2 ? "PP (2x)" : "1x jalan"}`;
   };
 
   ["calc-service", "calc-category", "calc-trip", "calc-passengers"].forEach((id) => {
-    $(id).oninput = hitungTarif;
+    document.getElementById(id).oninput = hitungTarif;
   });
   hitungTarif();
 }
@@ -284,7 +285,7 @@ function initFareSection() {
    5. FAQ ACCORDION, FORM SARAN & ANIMASI SCROLL
    --------------------------------------------------------- */
 function initFAQAndFeedback() {
-  $("faq-container").innerHTML = FAQ_ITEMS.map((item, i) => `
+  document.getElementById("faq-container").innerHTML = FAQ_ITEMS.map((item, i) => `
     <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
       <button type="button" onclick="toggleFAQ(${i})" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 font-heading font-semibold text-sm hover:bg-slate-50">
         <span>${item.q}</span>
@@ -294,17 +295,17 @@ function initFAQAndFeedback() {
     </div>
   `).join("");
 
-  $("feedback-form").onsubmit = (e) => {
+  document.getElementById("feedback-form").onsubmit = (e) => {
     e.preventDefault();
-    $("feedback-success").classList.remove("hidden");
+    document.getElementById("feedback-success").classList.remove("hidden");
     e.target.reset();
-    setTimeout(() => $("feedback-success").classList.add("hidden"), 5000);
+    setTimeout(() => document.getElementById("feedback-success").classList.add("hidden"), 5000);
   };
 }
 
 function toggleFAQ(i) {
-  const tertutup = $("faq-ans-" + i).classList.toggle("hidden");
-  $("faq-icon-" + i).textContent = tertutup ? "+" : "−";
+  const tertutup = document.getElementById("faq-ans-" + i).classList.toggle("hidden");
+  document.getElementById("faq-icon-" + i).textContent = tertutup ? "+" : "−";
 }
 
 function initScrollAnimation() {
