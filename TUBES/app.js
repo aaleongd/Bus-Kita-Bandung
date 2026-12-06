@@ -1,8 +1,10 @@
+// @ts-nocheck
+/* global L, BUS_CORRIDORS, BUS_STOPS, FARE_TABLE, FAQ_ITEMS */
 /* =========================================================
    BusKita Bandung - Logika Interaktif & Peta (Standar JS)
    ========================================================= */
 
-// Fungsi bantu (Helper) agar penulisan kode lebih singkat dan mudah dibaca
+// Fungsi bantu (Helper) format Rupiah dan penerjemah kode halte
 const formatRp = (angka) => "Rp " + angka.toLocaleString("id-ID");
 const getStopName = (id) => {
   const stop = BUS_STOPS.find((s) => s.id === id);
@@ -39,16 +41,18 @@ function initNavbarAndSearch() {
 
   // Isi pilihan dropdown Halte Asal & Tujuan dari data BUS_STOPS
   BUS_STOPS.forEach((s) => {
-    document.getElementById("origin-select").add(new Option(`${s.name} (${s.area})`, s.id));
-    document.getElementById("destination-select").add(new Option(`${s.name} (${s.area})`, s.id));
+    const labelStatus = s.status === "pembangunan" ? " [Dalam Pembangunan]" : "";
+    document.getElementById("origin-select").add(new Option(`${s.name}${labelStatus} (${s.area})`, s.id));
+    document.getElementById("destination-select").add(new Option(`${s.name}${labelStatus} (${s.area})`, s.id));
   });
 
   // Tombol tukar lokasi asal & tujuan
   document.getElementById("swap-btn").onclick = () => {
-    [document.getElementById("origin-select").value, document.getElementById("destination-select").value] = [
-      document.getElementById("destination-select").value,
-      document.getElementById("origin-select").value,
-    ];
+    const asalSelect = document.getElementById("origin-select");
+    const tujuanSelect = document.getElementById("destination-select");
+    const sementara = asalSelect.value;
+    asalSelect.value = tujuanSelect.value;
+    tujuanSelect.value = sementara;
   };
 
   // Proses pencarian rute saat form dikirim
@@ -156,11 +160,11 @@ function renderCorridorCards(list) {
 }
 
 /* ---------------------------------------------------------
-   3. PETA INTERAKTIF LEAFLET & INTEGRASI GOOGLE MAPS
+   3. PETA INTERAKTIF LEAFLET (3 WARNA STATUS HALTE)
    --------------------------------------------------------- */
 function initMap() {
   // Titik tengah peta di Kota Bandung
-  map = L.map("bandung-map").setView([-6.9147, 107.6098], 12);
+  map = L.map("bandung-map").setView([-6.922, 107.625], 12);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
   }).addTo(map);
@@ -193,26 +197,47 @@ function updateMapByCorridor(corridorId) {
       map.fitBounds(garis.getBounds(), { padding: [35, 35] });
     }
   } else {
-    map.setView([-6.9147, 107.6098], 12);
+    map.setView([-6.922, 107.625], 12);
   }
 
-  // Tampilkan pin halte di peta dan daftar halte di sidebar
+  // Tampilkan pin halte sesuai status (Oranye = Pembangunan, Hijau = Baru, Biru = Eksisting)
   stops.forEach((stop) => {
-    const warnaPin = stop.isNew ? "#16A34A" : "#1E3A8A"; // Hijau = Baru, Biru = Eksisting
+    const rawStatus = String(stop.status || (stop.isNew ? "baru" : "eksisting")).toLowerCase();
     const linkGmaps = `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`;
 
+    let warnaPin = "#3B82F6";
+    let labelStatus = "HALTE EKSISTING";
+    let badgeSidebar = "";
+    let catatanPopup = "";
+
+    if (rawStatus.includes("pembangunan") || rawStatus.includes("proyek")) {
+      warnaPin = "#F97316";
+      labelStatus = "HALTE DALAM PEMBANGUNAN";
+      badgeSidebar = '<span class="shrink-0 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-orange-100 text-brand-orange">PROYEK</span>';
+      catatanPopup = '<p style="font-size:11px;color:#C2410C;background:#FFF7ED;padding:5px 7px;border-radius:6px;margin:0 0 8px 0;">Titik pembangunan halte baru (belum terdaftar resmi di Google Maps).</p>';
+    } else if (rawStatus.includes("baru")) {
+      warnaPin = "#16A34A";
+      labelStatus = "HALTE BARU BEROPERASI";
+      badgeSidebar = '<span class="shrink-0 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-green-100 text-brand-green">BARU</span>';
+    }
+
     const pin = L.circleMarker([stop.lat, stop.lng], {
-      radius: 8, fillColor: warnaPin, color: "#fff", weight: 2, fillOpacity: 0.95,
+      radius: rawStatus === "eksisting" ? 8 : 9,
+      fillColor: warnaPin,
+      color: "#ffffff",
+      weight: 2,
+      fillOpacity: 0.95,
     }).addTo(markersLayer);
 
     pin.bindPopup(`
-      <div style="min-width:185px">
+      <div style="min-width:195px">
         <span style="padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;color:#fff;background:${warnaPin}">
-          ${stop.isNew ? "HALTE BARU" : "HALTE EKSISTING"}
+          ${labelStatus}
         </span>
         <h4 style="font-weight:700;font-size:13px;margin:6px 0 2px">${stop.name}</h4>
         <p style="font-size:11px;color:#64748B;margin:0 0 8px">${stop.area}</p>
-        <a href="${linkGmaps}" target="_blank" style="display:inline-block;padding:5px 10px;background:#F97316;color:#fff;font-size:11px;font-weight:600;border-radius:6px;text-decoration:none">
+        ${catatanPopup}
+        <a href="${linkGmaps}" target="_blank" style="display:inline-block;padding:5px 10px;background:#1E3A8A;color:#fff;font-size:11px;font-weight:600;border-radius:6px;text-decoration:none">
           Buka di Google Maps ↗
         </a>
       </div>
@@ -226,7 +251,7 @@ function updateMapByCorridor(corridorId) {
         <p class="font-semibold text-xs text-brand-navy">${stop.name}</p>
         <p class="text-[11px] text-brand-slate">${stop.area}</p>
       </div>
-      ${stop.isNew ? '<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-green-100 text-brand-green">BARU</span>' : ""}
+      ${badgeSidebar}
     `;
     btn.onclick = () => {
       map.setView([stop.lat, stop.lng], 15);
@@ -364,6 +389,10 @@ function makeMascotsTransparent() {
       }
     };
 
-    img.complete && img.naturalWidth > 0 ? hapusHitam() : (img.onload = hapusHitam);
+    if (img.complete && img.naturalWidth > 0) {
+      hapusHitam();
+    } else {
+      img.onload = hapusHitam;
+    }
   });
 }
