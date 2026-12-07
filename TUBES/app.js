@@ -1,5 +1,3 @@
-// @ts-nocheck
-/* global L, BUS_CORRIDORS, BUS_STOPS, FARE_TABLE, FAQ_ITEMS */
 /* =========================================================
    BusKita Bandung - Logika Interaktif & Peta (Standar JS)
    ========================================================= */
@@ -11,7 +9,7 @@ const getStopName = (id) => {
   return stop ? stop.name.replace("Halte ", "") : id;
 };
 
-// Variabel global untuk peta Leaflet dan filter aktif
+// Variabel global buat peta Leaflet dan filter aktif
 let map, markersLayer, polylineLayer;
 let activeOperator = "ALL";
 
@@ -343,56 +341,3 @@ function initScrollAnimation() {
   document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 }
 
-/* ---------------------------------------------------------
-   6. HAPUS LATAR BELAKANG HITAM PADA MASKOT (.JPG)
-   --------------------------------------------------------- */
-function makeMascotsTransparent() {
-  document.querySelectorAll("img.mascot-cutout").forEach((img) => {
-    const hapusHitam = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        const w = (canvas.width = img.naturalWidth);
-        const h = (canvas.height = img.naturalHeight);
-        if (!w || !h) return;
-
-        ctx.drawImage(img, 0, 0);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        const visited = new Uint8Array(w * h);
-        const isBlack = (i) => d[i] < 30 && d[i + 1] < 30 && d[i + 2] < 30;
-
-        // Mulai dari 4 sudut gambar agar baju hitam maskot di dalam tidak ikut terhapus
-        const queue = [0, w - 1, (h - 1) * w, h * w - 1].filter((p) => isBlack(p * 4));
-        queue.forEach((p) => (visited[p] = 1));
-
-        for (let head = 0; head < queue.length; head++) {
-          const p = queue[head];
-          const x = p % w, y = (p - x) / w;
-          d[p * 4 + 3] = 0; // Ubah alpha menjadi transparan
-
-          [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].forEach(([nx, ny]) => {
-            if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
-              const np = ny * w + nx;
-              if (!visited[np] && isBlack(np * 4)) {
-                visited[np] = 1;
-                queue.push(np);
-              }
-            }
-          });
-        }
-
-        ctx.putImageData(imgData, 0, 0);
-        img.src = canvas.toDataURL("image/png");
-      } catch (e) {
-        console.warn("Jalankan lewat Live Server agar transparansi maskot aktif.");
-      }
-    };
-
-    if (img.complete && img.naturalWidth > 0) {
-      hapusHitam();
-    } else {
-      img.onload = hapusHitam;
-    }
-  });
-}
