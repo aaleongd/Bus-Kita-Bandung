@@ -9,7 +9,7 @@ const BUS_CORRIDORS = [
     operatorName: "Trans Metro Bandung",
     code: "K1",
     name: "Cibeureum – Cibiru",
-    hours: "05:30 – 19:00 WIB",
+    hours: "05:30 - 19:00 WIB",
     fareUmum: 4000,
     farePelajar: 2000,
     popular: true,
@@ -90,10 +90,9 @@ const BUS_CORRIDORS = [
 ];
 
 /* Status Halte:
-   - "pembangunan" : Sedang dibangun / belum terdaftar resmi di Google Maps (Pin Oranye)
+   - "pembangunan" : lagi dibangun / belum terdaftar resmi di Google Maps (Pin Oranye)
    - "baru"        : Halte baru yang sudah beroperasi (Pin Hijau)
-   - "eksisting"   : Halte lama yang sudah ada (Pin Biru)
-*/
+   - "eksisting"   : Halte lama yang sudah ada (Pin Biru) */
 const BUS_STOPS = [
   // Halte Dalam Proses Pembangunan (Koordinat Akurat Google Maps)
   { id: "H-PSB", name: "Halte Pasar Baru", area: "Jl. Otto Iskandar Dinata", lat: -6.917556, lng: 107.604361, status: "pembangunan", showLabel: true },
