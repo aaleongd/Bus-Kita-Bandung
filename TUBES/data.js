@@ -1,5 +1,4 @@
-/* =========================================================
-   BusKita Bandung - Dataset Koridor, Halte, Tarif & FAQ
+/* BusKita Bandung - Dataset Koridor, Halte, Tarif & FAQ
    ========================================================= */
 
 const BUS_CORRIDORS = [
